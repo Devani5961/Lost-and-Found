@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Lost Item - Lost & Found Portal</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #f5f5f5;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 10px;
+      width: 400px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    input[type="file"] {
+      padding: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    .success, .error {
+      margin-top: 10px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .success { color: green; }
+    .error { color: red; }
+
+    .back-link {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .back-link a {
+      text-decoration: none;
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .back-link a:hover {
+      color: #45a049;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Report Lost Item</h1>
+
+  <form id="lostItemForm">
+    <input type="text" id="itemName" placeholder="Item Name" required>
+    <input type="date" id="dateLost" placeholder="Date Lost" required>
+    <input type="text" id="personalInfo" placeholder="Your Name / Email / Phone" required>
+    <input type="file" id="photo" accept="image/*" required>
+    <button type="submit">Submit</button>
+    <div class="success" id="success"></div>
+    <div class="error" id="error"></div>
+  </form>
+
+  <div class="back-link">
+    <a href="index.html">Back to Dashboard</a>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+
+<script>
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+  const auth = firebase.auth();
+
+  const lostItemForm = document.getElementById("lostItemForm");
+  const successDiv = document.getElementById("success");
+  const errorDiv = document.getElementById("error");
+
+  // Optional: Redirect if user not logged in
+  auth.onAuthStateChanged((user) => {
+    if (!user) {
+      window.location.href = "login.html";
+    }
+  });
+
+  lostItemForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    successDiv.textContent = "";
+    errorDiv.textContent = "";
+
+    const itemName = document.getElementById("itemName").value;
+    const dateLost = document.getElementById("dateLost").value;
+    const personalInfo = document.getElementById("personalInfo").value;
+    const photo = document.getElementById("photo").files[0];
+
+    if (!photo) {
+      errorDiv.textContent = "Please select a photo.";
+      return;
+    }
+
+    try {
+      // Upload photo to Firebase Storage
+      const storageRef = storage.ref(`lost_items/${photo.name}_${Date.now()}`);
+      await storageRef.put(photo);
+      const photoURL = await storageRef.getDownloadURL();
+
+      // Add item data to Firestore
+      await db.collection("lost_items").add({
+        itemName,
+        dateLost,
+        personalInfo,
+        photoURL,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      successDiv.textContent = "Lost item submitted successfully!";
+      lostItemForm.reset();
+
+    } catch (error) {
+      console.error(error);
+      errorDiv.textContent = "Error submitting lost item: " + error.message;
+    }
+  });
+</script>
+
+</body>
+</html>

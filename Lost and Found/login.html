@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Lost & Found Portal</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg, #e0f2f1, #f5f5f5);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-card {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      width: 350px;
+      text-align: center;
+      transform: translateY(-20px);
+      animation: slideIn 0.5s forwards;
+    }
+
+    h1 { color: #333; margin-bottom: 10px; font-size: 28px; }
+    .subtitle { color: #555; margin-bottom: 25px; font-size: 14px; }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    input:focus { border-color: #4CAF50; box-shadow: 0 0 5px rgba(76,175,80,0.5); outline: none; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 15px 0;
+      border: none;
+      border-radius: 6px;
+      background-color: #4CAF50;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    button:hover { background-color: #45a049; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+    .signup-text { font-size: 14px; color: #555; }
+    .signup-text a { color: #4CAF50; text-decoration: none; transition: 0.3s; }
+    .signup-text a:hover { text-decoration: underline; }
+
+    @keyframes slideIn { to { transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <h1>Lost & Found Portal</h1>
+  <p class="subtitle">Please login to continue</p>
+
+  <form id="loginForm">
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <div class="buttons">
+    <a href="index.html">
+    <button>Login</button>
+    </a><br><br>
+  </form>
+
+  <p class="signup-text">
+    Don't have an account? <a href="signup.html">Sign Up</a>
+  </p>
+</div>
+
+<script>
+  const loginForm = document.getElementById('loginForm');
+
+  // Redirect already logged-in users to index.html
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      window.location.href = "index.html";
+    }
+  });
+
+  // Handle login form submit
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault(); // stop default form submit
+
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    auth.signInWithEmailAndPassword(email, password)
+      .then(() => {
+        // Redirect to dashboard after successful login
+        window.location.href = "index.html";
+      })
+      .catch(err => {
+        alert("Login failed: " + err.message);
+      });
+  });
+</script>
+
+</body>
+</html>
